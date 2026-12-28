@@ -61,7 +61,8 @@ done
   ./gradlew --no-daemon --stacktrace "-PaljabrVersion=$current_version" "${tasks[@]}"
 )
 
-failures=0
+compatibility_failures=0
+infrastructure_failures=0
 checked=0
 summary="$reports/summary.md"
 {
@@ -85,14 +86,16 @@ for entry in "${modules[@]}"; do
 
   if [[ ! -f "$new_jar" ]]; then
     echo "Missing candidate JAR: $new_jar" >&2
-    failures=$((failures + 1))
+    infrastructure_failures=$((infrastructure_failures + 1))
+    printf -- '- `%s`: missing candidate JAR.\n' "$artifact" >> "$summary"
     continue
   fi
 
   if ! curl --fail --silent --show-error --location --netrc-file "$netrc" \
       "$repository/$artifact_path" --output "$old_jar"; then
     echo "Unable to resolve baseline artifact $artifact:$baseline_version" >&2
-    failures=$((failures + 1))
+    infrastructure_failures=$((infrastructure_failures + 1))
+    printf -- '- `%s`: unable to resolve baseline artifact.\n' "$artifact" >> "$summary"
     continue
   fi
 
@@ -121,13 +124,16 @@ for entry in "${modules[@]}"; do
 done
 
 echo >> "$summary"
-echo "Compared $checked artifact(s); $failures artifact(s) reported incompatibilities or errors."
+echo "Compared $checked artifact(s); $compatibility_failures compatibility failure(s); $infrastructure_failures infrastructure failure(s)."
 cat "$summary"
 
 if [[ $checked -eq 0 ]]; then
   echo "No baseline artifacts were compared; refusing to pass an empty compatibility check." >&2
   exit 1
 fi
-if [[ "$mode" == "fail" && $failures -gt 0 ]]; then
+if [[ $infrastructure_failures -gt 0 ]]; then
+  exit 1
+fi
+if [[ "$mode" == "fail" && $compatibility_failures -gt 0 ]]; then
   exit 1
 fi
