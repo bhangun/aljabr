@@ -25,7 +25,9 @@ command -v java >/dev/null || { echo "Java is required" >&2; exit 2; }
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 netrc="$work/netrc"
-printf 'machine %s login %s password %s\n' "${repository#https://}" "$GITHUB_ACTOR" "$GITHUB_TOKEN" > "$netrc"
+registry_host="${repository#https://}"
+registry_host="${registry_host%%/*}"
+printf 'machine %s login %s password %s\n' "$registry_host" "$GITHUB_ACTOR" "$GITHUB_TOKEN" > "$netrc"
 chmod 600 "$netrc"
 
 reports="$root/build/reports/api-compatibility"
