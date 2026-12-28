@@ -53,7 +53,7 @@ modules=(
 tasks=()
 for entry in "${modules[@]}"; do
   project_path="${entry%%|*}"
-  tasks+=(":${project_path//:/\:}:jar")
+  tasks+=(":${project_path}:jar")
 done
 
 (
