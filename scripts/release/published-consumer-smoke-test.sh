@@ -3,12 +3,9 @@
 # Unlike consumer-smoke-test.sh, this does not build or publish Aljabr sources.
 set -euo pipefail
 
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 version="${1:-0.2.0-alpha.1}"
-repository="${ALJABR_MAVEN_REPOSITORY_URL:-https://maven.pkg.github.com/bhangun/aljabr}"
-username="${GITHUB_ACTOR:-}"
-token="${GITHUB_TOKEN:-}"
-
-if [[ -z "$username" || -z "$token" ]]; then
+if [[ -z "${GITHUB_ACTOR:-}" || -z "${GITHUB_TOKEN:-}" ]]; then
   cat >&2 <<'EOF'
 GitHub Packages credentials are required.
 Set GITHUB_ACTOR to a GitHub username and GITHUB_TOKEN to a token with read:packages.
@@ -39,9 +36,10 @@ java {
 }
 
 val aljabrVersion = providers.gradleProperty("aljabrVersion").get()
-val githubPackagesUrl = providers.gradleProperty("aljabrRepository").get()
-val githubPackagesUser = providers.gradleProperty("aljabrUser").get()
-val githubPackagesToken = providers.gradleProperty("aljabrToken").get()
+val githubPackagesUrl = providers.environmentVariable("ALJABR_MAVEN_REPOSITORY_URL")
+    .orElse("https://maven.pkg.github.com/bhangun/aljabr").get()
+val githubPackagesUser = providers.environmentVariable("GITHUB_ACTOR").get()
+val githubPackagesToken = providers.environmentVariable("GITHUB_TOKEN").get()
 
 repositories {
     maven {
@@ -116,17 +114,6 @@ public final class PublishedConsumerSmoke {
 }
 EOF
 
-gradle_args=(
-  --no-daemon
-  -p "$work/consumer"
-  "-PaljabrVersion=$version"
-  "-PaljabrRepository=$repository"
-  "-PaljabrUser=$username"
-  "-PaljabrToken=$token"
-  verifyPublishedCoordinates
-  runPublishedConsumer
-)
-if [[ -n "${GRADLE_USER_HOME:-}" ]]; then
-  gradle_args+=(--gradle-user-home "$GRADLE_USER_HOME")
-fi
-gradle --no-daemon "${gradle_args[@]:2}"
+"$root/gradlew" --no-daemon -p "$work/consumer" \\
+  "-PaljabrVersion=$version" \\
+  verifyPublishedCoordinates runPublishedConsumer
