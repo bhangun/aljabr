@@ -114,6 +114,6 @@ public final class PublishedConsumerSmoke {
 }
 EOF
 
-"$root/gradlew" --no-daemon -p "$work/consumer" \\
-  "-PaljabrVersion=$version" \\
+"$root/gradlew" --no-daemon -p "$work/consumer" \
+  "-PaljabrVersion=$version" \
   verifyPublishedCoordinates runPublishedConsumer
