@@ -118,7 +118,7 @@ for entry in "${modules[@]}"; do
   if [[ $result -eq 0 ]]; then
     printf -- '- `%s`: no reported incompatibilities. [Report](%s)\n' "$artifact" "$artifact.html" >> "$summary"
   else
-    failures=$((failures + 1))
+    compatibility_failures=$((compatibility_failures + 1))
     printf -- '- `%s`: incompatibilities or comparison error (exit %s). [Report](%s)\n' "$artifact" "$result" "$artifact.html" >> "$summary"
   fi
 done
